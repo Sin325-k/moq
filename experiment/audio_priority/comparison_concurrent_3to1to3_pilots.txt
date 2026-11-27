@@ -1,0 +1,24 @@
+| Condition | Phase | Audio mean | Audio p95 | Audio max | Audio receive |
+|---|---|---:|---:|---:|---:|
+| R | overall | 2.098 ms | 2.680 ms | 7.582 ms | 100.000% |
+| R | 0-2s 3 Mbps | 2.150 ms | 2.828 ms | 7.582 ms | 100.000% |
+| R | 2-4s 1 Mbps | 2.121 ms | 2.672 ms | 2.883 ms | 100.000% |
+| R | 4s+ 3 Mbps | 2.063 ms | 2.675 ms | 3.273 ms | 100.000% |
+| A | overall | 22.417 ms | 96.212 ms | 101.805 ms | 100.000% |
+| A | 0-2s 3 Mbps | 2.352 ms | 2.917 ms | 10.287 ms | 100.000% |
+| A | 2-4s 1 Mbps | 81.947 ms | 100.371 ms | 101.805 ms | 100.000% |
+| A | 4s+ 3 Mbps | 4.221 ms | 11.880 ms | 24.624 ms | 100.000% |
+| B | overall | 3.449 ms | 11.208 ms | 12.680 ms | 100.000% |
+| B | 0-2s 3 Mbps | 2.374 ms | 3.026 ms | 9.358 ms | 100.000% |
+| B | 2-4s 1 Mbps | 2.227 ms | 2.670 ms | 3.063 ms | 100.000% |
+| B | 4s+ 3 Mbps | 4.530 ms | 11.592 ms | 12.680 ms | 100.000% |
+
+| Condition | Background receive | Completion | Pending at 4s | Drain after recovery |
+|---|---:|---:|---:|---:|
+| A | 100.000% | 8257.873 ms | 69 | 901 ms |
+| B | 100.000% | 8255.078 ms | 96 | 1160 ms |
+
+A congestion effect, Audio mean: +79.595 ms (+3383.88%)
+A congestion effect, Audio p95: +97.454 ms (+3341.25%)
+B versus A during 1 Mbps, Audio mean: -79.720 ms (-97.28%)
+B versus A during 1 Mbps, Audio p95: -97.701 ms (-97.34%)

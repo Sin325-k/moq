@@ -1,0 +1,46 @@
+sample interval median/p95/max: 9.954 ms/10.801 ms/11.237 ms
+0-2s 3 Mbps: samples=201, RTT min/median/p95=0.143 ms/0.162 ms/0.250 ms, estimated rate median=21725518518.000 bps, inferred cwnd median=441489.000 bytes, loss bytes/packets=0/0, bytes-sent rate=1572060.783 bps
+2-4s 1 Mbps: samples=199, RTT min/median/p95=0.155 ms/82.392 ms/91.902 ms, estimated rate median=76032411.000 bps, inferred cwnd median=760258.000 bytes, loss bytes/packets=0/0, bytes-sent rate=1008299.808 bps
+4s+ 3 Mbps: samples=425, RTT min/median/p95=0.138 ms/0.181 ms/7.862 ms, estimated rate median=65890138751.000 bps, inferred cwnd median=1446749.000 bytes, loss bytes/packets=0/0, bytes-sent rate=1841361.550 bps
+baseline estimated send rate median: 21725518518.000 bps
+baseline RTT minimum: 0.143 ms
+  RTT > +1 ms (1.143 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 0/201 (0.0%)
+  RTT > +2 ms (2.143 ms): 1/2/3 samples, 50/100 ms = 69.186 ms, 79.102 ms, 89.360 ms, 129.675 ms, 169.727 ms; normal false positives = 0/201 (0.0%)
+  RTT > +5 ms (5.143 ms): 1/2/3 samples, 50/100 ms = 109.301 ms, 118.938 ms, 129.675 ms, 169.727 ms, 209.582 ms; normal false positives = 0/201 (0.0%)
+  RTT > +10 ms (10.143 ms): 1/2/3 samples, 50/100 ms = 149.565 ms, 159.263 ms, 169.727 ms, 200.212 ms, 250.113 ms; normal false positives = 0/201 (0.0%)
+  RTT > x1.25 (0.179 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 38/201 (18.9%)
+  RTT > x1.5 (0.215 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 16/201 (8.0%)
+  RTT > x2.0 (0.287 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 6/201 (3.0%)
+  recovery RTT <= +1 ms: 1114.478 ms
+  recovery RTT <= +2 ms: 1044.826 ms
+  recovery RTT <= x1.25: 1435.126 ms
+baseline RTT p10: 0.150 ms
+  RTT > +1 ms (1.150 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 0/201 (0.0%)
+  RTT > +2 ms (2.150 ms): 1/2/3 samples, 50/100 ms = 69.186 ms, 79.102 ms, 89.360 ms, 129.675 ms, 169.727 ms; normal false positives = 0/201 (0.0%)
+  RTT > +5 ms (5.150 ms): 1/2/3 samples, 50/100 ms = 109.301 ms, 118.938 ms, 129.675 ms, 169.727 ms, 209.582 ms; normal false positives = 0/201 (0.0%)
+  RTT > +10 ms (10.150 ms): 1/2/3 samples, 50/100 ms = 149.565 ms, 159.263 ms, 169.727 ms, 200.212 ms, 250.113 ms; normal false positives = 0/201 (0.0%)
+  RTT > x1.25 (0.187 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 26/201 (12.9%)
+  RTT > x1.5 (0.224 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 14/201 (7.0%)
+  RTT > x2.0 (0.299 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 6/201 (3.0%)
+  recovery RTT <= +1 ms: 1114.478 ms
+  recovery RTT <= +2 ms: 1044.826 ms
+  recovery RTT <= x1.25: 1435.126 ms
+baseline RTT median: 0.162 ms
+  RTT > +1 ms (1.162 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 0/201 (0.0%)
+  RTT > +2 ms (2.162 ms): 1/2/3 samples, 50/100 ms = 69.186 ms, 79.102 ms, 89.360 ms, 129.675 ms, 169.727 ms; normal false positives = 0/201 (0.0%)
+  RTT > +5 ms (5.162 ms): 1/2/3 samples, 50/100 ms = 109.301 ms, 118.938 ms, 129.675 ms, 169.727 ms, 209.582 ms; normal false positives = 0/201 (0.0%)
+  RTT > +10 ms (10.162 ms): 1/2/3 samples, 50/100 ms = 149.565 ms, 159.263 ms, 169.727 ms, 200.212 ms, 250.113 ms; normal false positives = 0/201 (0.0%)
+  RTT > x1.25 (0.202 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 20/201 (10.0%)
+  RTT > x1.5 (0.242 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 12/201 (6.0%)
+  RTT > x2.0 (0.323 ms): 1/2/3 samples, 50/100 ms = 59.581 ms, 69.186 ms, 79.102 ms, 118.938 ms, 169.727 ms; normal false positives = 6/201 (3.0%)
+  recovery RTT <= +1 ms: 1114.478 ms
+  recovery RTT <= +2 ms: 1025.127 ms
+  recovery RTT <= x1.25: 1404.718 ms
+estimated rate < 90% baseline: 59.581 ms
+estimated rate < 80% baseline: 59.581 ms
+estimated rate < 70% baseline: 59.581 ms
+recovery estimated rate >= 90% baseline: 1214.507 ms
+first bytes_lost_delta after 1 Mbps switch: n/a
+first packets_lost_delta after 1 Mbps switch: n/a
+Note: loss deltas are assigned to the phase of the reporting sample; a boundary-straddling interval may include earlier events.
+validation: QUIC samples and A-condition delivery OK

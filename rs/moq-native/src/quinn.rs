@@ -489,6 +489,16 @@ impl QuinnServer {
 		let quic = config.quic.resolve();
 		let mut transport = quinn::TransportConfig::default();
 		apply_transport(&mut transport, &quic);
+		tracing::info!(
+			backend = "quinn",
+			congestion_control = ?congestion_control(&quic),
+			max_streams = quic.max_streams,
+			gso = quic.gso.unwrap_or(true),
+			idle_timeout = ?quic.idle_timeout,
+			keep_alive = ?quic.keep_alive,
+			mtu_discovery = quic.mtu_discovery,
+			"QUIC server transport configured"
+		);
 		apply_qlog(&mut transport, &quic, "server")?;
 		let transport = Arc::new(transport);
 
@@ -627,6 +637,18 @@ pub(crate) async fn accept(
 	let span = tracing::Span::current();
 	span.record("id", conn.stable_id()); // TODO can we get this earlier?
 	tracing::debug!(%host, ip = %conn.remote_address(), %alpn, "accepted");
+
+	let controller_type = {
+		let controller = conn.congestion_state().into_any();
+		if controller.is::<quinn::congestion::Bbr>() {
+			"quinn::congestion::Bbr"
+		} else if controller.is::<quinn::congestion::Cubic>() {
+			"quinn::congestion::Cubic"
+		} else {
+			"unknown"
+		}
+	};
+	tracing::info!(backend = "quinn", controller_type, ip = %conn.remote_address(), %alpn, "QUIC connection established");
 
 	match alpn.as_str() {
 		web_transport_quinn::ALPN => {

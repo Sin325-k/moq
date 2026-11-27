@@ -135,7 +135,7 @@ setsid env \
 	-u MOQ_BACKGROUND_LOW_MARKER \
 	-u MOQ_BACKGROUND_RECOVERY_MARKER \
 	MOQ_QUIC_STATS_CALIBRATION_CSV="$QUIC_CSV" \
-	RUST_LOG=moq_net::lite::publisher=debug,moq_relay=info \
+	RUST_LOG=moq_net::lite::publisher=debug,moq_relay=info,moq_native::quinn=info \
 	./relay.sh > >(tee "$RELAY_LOG") 2>&1 &
 relay_pid=$!
 for _ in {1..120}; do
