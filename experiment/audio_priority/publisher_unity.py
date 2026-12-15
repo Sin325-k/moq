@@ -1,6 +1,7 @@
 import asyncio
 import json
 import socket
+import struct
 import time
 
 import moq
@@ -13,12 +14,17 @@ AUDIO_TRACK_NAME = "audio"
 UDP_BIND_IP = "192.168.12.196"
 UDP_BIND_PORT = 5001
 
+WAV_MAGIC = b"WAV1"
+WAV_HEADER_SIZE = 12
+
 
 async def main() -> None:
     loop = asyncio.get_running_loop()
 
-    # UnityからのUDPを受信するソケット
-    udp_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    udp_socket = socket.socket(
+        socket.AF_INET,
+        socket.SOCK_DGRAM,
+    )
     udp_socket.setblocking(False)
     udp_socket.bind((UDP_BIND_IP, UDP_BIND_PORT))
 
@@ -26,10 +32,16 @@ async def main() -> None:
     print(f"Relayへ接続します: {RELAY_URL}", flush=True)
 
     try:
-        async with moq.Client(RELAY_URL, tls_verify=False) as client:
-            # MoQのBroadcastとAudio Trackを作成
-            broadcast = client.create_broadcast(BROADCAST_NAME)
-            audio_track = broadcast.publish_track(AUDIO_TRACK_NAME)
+        async with moq.Client(
+            RELAY_URL,
+            tls_verify=False,
+        ) as client:
+            broadcast = client.create_broadcast(
+                BROADCAST_NAME
+            )
+            audio_track = broadcast.publish_track(
+                AUDIO_TRACK_NAME
+            )
 
             print(
                 f"UnityからのUDP受信待機中: "
@@ -39,17 +51,100 @@ async def main() -> None:
 
             try:
                 while True:
-                    # UnityからUDPデータを受信
                     data, addr = await loop.sock_recvfrom(
                         udp_socket,
                         65535,
                     )
 
+                    # WAVデータかJSONかを先頭4 bytesで判定
+                    if data.startswith(WAV_MAGIC):
+                        if len(data) < WAV_HEADER_SIZE:
+                            print(
+                                "WAVパケットが短すぎます",
+                                flush=True,
+                            )
+                            continue
+
+                        try:
+                            (
+                                magic,
+                                sequence,
+                                total_chunks,
+                            ) = struct.unpack(
+                                "!4sII",
+                                data[:WAV_HEADER_SIZE],
+                            )
+                        except struct.error as error:
+                            print(
+                                f"WAVヘッダ解析失敗: {error}",
+                                flush=True,
+                            )
+                            continue
+
+                        wav_chunk = data[WAV_HEADER_SIZE:]
+
+                        if sequence >= total_chunks:
+                            print(
+                                f"不正なsequence: "
+                                f"{sequence}/{total_chunks}",
+                                flush=True,
+                            )
+                            continue
+
+                        send_time_ns = time.monotonic_ns()
+
+                        # MoQ Frame内の構造
+                        # 0～3 bytes：WAV1
+                        # 4～7 bytes：sequence
+                        # 8～11 bytes：全分割数
+                        # 12～19 bytes：MoQ格納時刻
+                        # 20 bytes以降：WAV分割データ
+                        payload = (
+                            WAV_MAGIC
+                            + sequence.to_bytes(
+                                4,
+                                byteorder="big",
+                            )
+                            + total_chunks.to_bytes(
+                                4,
+                                byteorder="big",
+                            )
+                            + send_time_ns.to_bytes(
+                                8,
+                                byteorder="big",
+                            )
+                            + wav_chunk
+                        )
+
+                        audio_group = (
+                            audio_track.append_group()
+                        )
+                        audio_group.write_frame(
+                            payload,
+                            timestamp_us=sequence * 5_000,
+                        )
+                        audio_group.finish()
+
+                        print(
+                            f"WAVをMoQ Audio Trackへ格納: "
+                            f"sequence={sequence}/"
+                            f"{total_chunks - 1}, "
+                            f"wav={len(wav_chunk)} bytes, "
+                            f"sender={addr}",
+                            flush=True,
+                        )
+
+                        continue
+
+                    # WAV1でなければ従来のJSONとして処理
                     try:
-                        # バイト列をJSONへ戻す
-                        message = json.loads(data.decode("utf-8"))
+                        message = json.loads(
+                            data.decode("utf-8")
+                        )
                         track_name = message["track"]
-                        sequence = int(message["sequence"])
+                        sequence = int(
+                            message["sequence"]
+                        )
                     except (
                         UnicodeDecodeError,
                         json.JSONDecodeError,
@@ -58,20 +153,20 @@ async def main() -> None:
                         ValueError,
                     ) as error:
                         print(
-                            f"受信データを解析できません: {error}",
+                            f"受信データを解析できません: "
+                            f"{error}",
                             flush=True,
                         )
                         continue
 
                     print(
-                        f"Unityから受信: "
+                        f"UnityからJSON受信: "
                         f"track={track_name}, "
                         f"sequence={sequence}, "
                         f"sender={addr}",
                         flush=True,
                     )
 
-                    # 現段階ではAudioだけを処理
                     if track_name != AUDIO_TRACK_NAME:
                         print(
                             f"未対応のTrackなので無視します: "
@@ -80,20 +175,20 @@ async def main() -> None:
                         )
                         continue
 
-                    # MoQで送信する時刻
                     send_time_ns = time.monotonic_ns()
 
-                    # 既存Subscriberが読める形式にする
-                    # 先頭4バイト：sequence
-                    # 次の8バイト：送信時刻
-                    # 残り：Unityから受信したJSON
                     payload = (
-                        sequence.to_bytes(4, byteorder="big")
-                        + send_time_ns.to_bytes(8, byteorder="big")
+                        sequence.to_bytes(
+                            4,
+                            byteorder="big",
+                        )
+                        + send_time_ns.to_bytes(
+                            8,
+                            byteorder="big",
+                        )
                         + data
                     )
 
-                    # MoQのAudio Trackへ1 Group・1 Frameで格納
                     audio_group = audio_track.append_group()
                     audio_group.write_frame(
                         payload,
@@ -102,7 +197,7 @@ async def main() -> None:
                     audio_group.finish()
 
                     print(
-                        f"MoQ Audio Trackへ格納: "
+                        f"JSONをMoQ Audio Trackへ格納: "
                         f"sequence={sequence}",
                         flush=True,
                     )
